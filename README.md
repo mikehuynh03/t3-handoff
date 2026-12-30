@@ -2,6 +2,8 @@
 
 A Claude Code plugin for [T3 Code](https://t3.codes). When a Claude thread gets long, it writes down where the work stands and carries on in a fresh thread.
 
+![A long thread is written down as notes, and a fresh thread carries on from them.](docs/how-it-works.svg)
+
 Long threads cost more and get less reliable, because every turn reads everything before it again.
 
 ## What it does

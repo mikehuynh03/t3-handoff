@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="A long thread is written down as notes, and a fresh thread carries on from them.">
+<rect width="1200" height="570" rx="24" fill="#14130f"/>
+<rect x="60" y="60" width="290" height="310" rx="18" fill="#3a1a10" stroke="#ff7a45" stroke-width="3"/>
+<path d="M61.5 112V78a16.5 16.5 0 0 1 16.5-16.5h254a16.5 16.5 0 0 1 16.5 16.5v34z" fill="#2c2a23"/>
+<text x="205" y="96" text-anchor="middle" font-size="25" font-weight="700" fill="#f3efe8">Long thread</text>
+<rect x="200" y="130" width="130" height="18" rx="9" fill="#b08c74" opacity="1"/>
+<rect x="80" y="158" width="210" height="18" rx="9" fill="#857d73" opacity="1"/>
+<rect x="80" y="186" width="180" height="18" rx="9" fill="#857d73" opacity="1"/>
+<rect x="190" y="214" width="140" height="18" rx="9" fill="#b08c74" opacity="1"/>
+<rect x="80" y="242" width="220" height="18" rx="9" fill="#857d73" opacity="1"/>
+<rect x="80" y="270" width="160" height="18" rx="9" fill="#857d73" opacity="1"/>
+<rect x="210" y="298" width="120" height="18" rx="9" fill="#b08c74" opacity="1"/>
+<rect x="80" y="326" width="200" height="18" rx="9" fill="#857d73" opacity="1"/>
+<path d="M388 215h62m-20-20 20 20-20 20" fill="none" stroke="#ff7a45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M476 60h210l44 44v248a18 18 0 0 1-18 18H476a18 18 0 0 1-18-18V78a18 18 0 0 1 18-18z" transform="translate(6 0)" fill="#f6efe2"/><path d="M692 60v30a14 14 0 0 0 14 14h30z" fill="#d9cdb8"/>
+<text x="492" y="112" font-size="27" font-weight="700" fill="#2a251e">Notes</text>
+<text x="492" y="168" font-size="26" font-weight="700" fill="#7a6f60">✓</text><text x="526" y="168" font-size="25" font-weight="400" fill="#2a251e">What's done</text>
+<text x="492" y="216" font-size="26" font-weight="700" fill="#7a6f60">✓</text><text x="526" y="216" font-size="25" font-weight="400" fill="#2a251e">Decisions</text>
+<text x="492" y="264" font-size="26" font-weight="700" fill="#7a6f60">?</text><text x="526" y="264" font-size="25" font-weight="400" fill="#2a251e">Open questions</text>
+<text x="492" y="312" font-size="26" font-weight="700" fill="#d9531e">→</text><text x="526" y="312" font-size="25" font-weight="700" fill="#d9531e">Next step</text>
+<path d="M767 215h62m-20-20 20 20-20 20" fill="none" stroke="#ff7a45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="850" y="60" width="290" height="310" rx="18" fill="#211f1a" stroke="#8fbf8a" stroke-width="3"/>
+<path d="M851.5 112V78a16.5 16.5 0 0 1 16.5-16.5h254a16.5 16.5 0 0 1 16.5 16.5v34z" fill="#2c2a23"/>
+<text x="995" y="96" text-anchor="middle" font-size="25" font-weight="700" fill="#f3efe8">Fresh thread</text>
+<rect x="990" y="130" width="130" height="18" rx="9" fill="#ff7a45" opacity="1"/>
+<rect x="870" y="158" width="210" height="18" rx="9" fill="#857d73" opacity="1"/>
+<rect x="870" y="186" width="150" height="18" rx="9" fill="#857d73" opacity="1"/>
+<circle cx="205" cy="426" r="21" fill="#ff7a45"/><text x="205" y="435" text-anchor="middle" font-size="25" font-weight="700" fill="#14130f">1</text>
+<text x="205" y="488" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">A thread gets long</text>
+<text x="205" y="525" text-anchor="middle" font-size="25" fill="#c9c2b8">It costs more and errs more</text>
+<circle cx="600" cy="426" r="21" fill="#ff7a45"/><text x="600" y="435" text-anchor="middle" font-size="25" font-weight="700" fill="#14130f">2</text>
+<text x="600" y="488" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">Claude writes notes</text>
+<text x="600" y="525" text-anchor="middle" font-size="25" fill="#c9c2b8">In a file you can read</text>
+<circle cx="995" cy="426" r="21" fill="#ff7a45"/><text x="995" y="435" text-anchor="middle" font-size="25" font-weight="700" fill="#14130f">3</text>
+<text x="995" y="488" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">A fresh one carries on</text>
+<text x="995" y="525" text-anchor="middle" font-size="25" fill="#c9c2b8">The old one leaves your list</text>
+</svg>
