@@ -49,7 +49,7 @@ If you skip the questions, Claude saves "Only when I ask", which turns reminders
 | Command | What it does |
 |---|---|
 | `/t3-handoff:handoff` | Hands off now. You can add what the next thread should do, such as `/t3-handoff:handoff review the checkout changes` |
-| `/t3-handoff:threads` | Lists each piece of work with its threads in order, what each one did and a link that opens it. Settled threads are listed too. Add a name to see only that work, such as `/t3-handoff:threads checkout` |
+| `/t3-handoff:threads` | Lists each piece of work in this project with its threads in order, what each one did and a link that opens it. Settled threads are listed too. Add a name to see only that work, such as `/t3-handoff:threads checkout` |
 | `/t3-handoff:settings` | Shows your choices and changes them |
 
 To keep one thread going, tell Claude not to hand off.

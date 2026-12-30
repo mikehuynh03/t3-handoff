@@ -45,7 +45,7 @@ Titles are `<chain>-<n> <stage>`, such as `checkout-3 build`.
 - `<n>`: this thread's number plus one. A thread with no number is 1, so the next is 2.
 - `<stage>`: what the next thread does: `plan`, `build`, `review` or `fix`.
 
-This thread may have handed off before. If a thread or a notes file with that title already exists, use the next free number.
+This thread may have handed off before. If a thread or a notes file of this chain already has that number, whatever its stage, use the next free one.
 
 The number means "comes after". A thread that will work beside this one, not after it, gets its own chain name and starts at 1.
 
@@ -103,10 +103,10 @@ For the last section, use this text if step 1 printed `Session tracking: on` and
 As the last step of your first turn, settle that thread if nobody needs it on the list any more:
 1. Call `mcp__t3-code__t3_thread_list` with `titleContains: "<chain>"` and `limit: 100`. Find it by its id. Your own entry is `currentThreadId`.
 2. Call `mcp__t3-code__t3_thread_read` with its id, `limit: 100` and `maxCharsPerItem: 200`.
-3. Leave it if its `status` isn't `completed`; if it's waiting for an answer, has a background task, is pinned or snoozed, or T3 watches a pull request for it; if a `user_message` in it is newer than your own `createdAt`; or if you can't tell. A field that isn't there means no.
+3. Leave it if its `status` isn't `completed`; if it's waiting for an answer, has a background task, is pinned or snoozed, or T3 watches a pull request for it; if a `user_message` in it is newer than your own `createdAt`; if you stopped because the branch or commit is wrong; or if you can't tell. A field that isn't there means no.
 4. Otherwise call `mcp__t3-code__t3_thread_organize` with its id and `action: "settle"`.
 
-Say in one line that you settled it, or why it stays. If it was only still working, try once more at the end of your next turn.
+Say in one line that you settled it, or why it stays. If it was only still working, or you stopped at the branch check, try once more at the end of your next turn.
 ```
 
 In every other case, use `It stays on the list. Don't settle it.`
@@ -114,6 +114,8 @@ In every other case, use `It stays on the list. Don't settle it.`
 The next thread can't see this conversation, and temporary folders may be emptied. Copy any file it needs from there to a folder beside the handoff, and point to the copy.
 
 ## 5. Start the next thread
+
+If this thread's own notes still ask you to settle an older thread, do that first.
 
 Call `mcp__t3-code__t3_thread_launch` with:
 
@@ -149,7 +151,7 @@ After the launch tool returns, write one last message. It is the only thing the 
 - its model, and why that one
 - the path of the notes
 - if there were open questions, that the next thread asks them. Don't ask them again here
-- only with session tracking on: that this thread settles once the next one is running, and a message in this thread brings it back to the list. If the next one works beside it, that it stays on the list
+- only with session tracking on: that this thread settles once the next one is running, and a message in this thread brings it back to the list. If the next one works beside it, or this thread is pinned, snoozed or watching a pull request, that it stays on the list
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
 - that `/t3-handoff:settings` changes how this works
 
