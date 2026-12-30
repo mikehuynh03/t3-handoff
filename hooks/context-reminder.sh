@@ -1,7 +1,9 @@
 #!/bin/bash
-# PostToolUse hook: once a T3 Code thread is long, tells Claude to ask about a handoff or to start one, as the user chose
-# in the setup. It speaks at a first limit and once more at a second. On a small context window both limits are a share
-# of the window, so they come before Claude Code shortens the conversation by itself.
+# Once a T3 Code thread is long, tells Claude to ask about a handoff or to start one, as the user chose in the setup.
+# PostToolUse: at a first limit, at a second, then every 100K. On a small context window both limits are a share of the
+# window, so they come before Claude Code shortens the conversation by itself.
+# UserPromptSubmit: on every message after the first reminder. That one lands in the middle of a task, and without this
+# nothing brings the handoff up again when the user asks for something new.
 # Fails open: outside T3 Code, before the setup, in a subagent, or on input it can't read, it prints nothing and exits 0.
 [ "${CLAUDE_CODE_ENTRYPOINT-}" = "t3-code" ] || exit 0
 # Large tool results parse several times faster as plain bytes.
@@ -14,11 +16,14 @@ read_settings "$SETTINGS" || exit 0
 DIR=${T3_HANDOFF_STATE_DIR:-${TMPDIR:+$TMPDIR/t3-handoff}}
 [ -n "$DIR" ] || DIR=/tmp/t3-handoff-$UID
 
+# Commands don't count as messages, and neither do reports from background jobs, which arrive as a tag.
 FIELDS=$(jq -er '
   select(has("agent_id") | not) |
-  (.session_id // ""), (.transcript_path // ""), (.context_window.context_window_size // 0)
+  (.hook_event_name == "UserPromptSubmit") as $message |
+  select(($message | not) or (.prompt // "" | test("^\\s*(<(?!pasted_content)|/(?!goal\\s)[^\\s/]+(\\s|$))") | not)) |
+  (.session_id // ""), (.transcript_path // ""), (.context_window.context_window_size // 0), ($message | tostring)
 ' 2>/dev/null) || exit 0
-{ IFS= read -r SID; IFS= read -r TP; IFS= read -r WINDOW; } <<< "$FIELDS"
+{ IFS= read -r SID; IFS= read -r TP; IFS= read -r WINDOW; IFS= read -r MESSAGE; } <<< "$FIELDS"
 [ -n "$SID" ] && [ -r "$TP" ] || exit 0
 case "$SID" in */*|.*) exit 0 ;; esac
 
@@ -39,43 +44,62 @@ context_size() {
     .message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' "$@" 2>/dev/null
 }
 
-# Only the last 2 MB. A subagent result carries its own usage on a non-assistant line, which the first grep drops.
-LAST=$(tail -c 2000000 "$TP" 2>/dev/null | grep '"type":"assistant"' | grep '"usage"' | tail -n 1)
-[ -n "$LAST" ] || exit 0
-CTX=$(printf '%s' "$LAST" | context_size) || exit 0
+# Only the last 2 MB, and only a line that is itself an answer: subagent results and progress carry usage of their own.
+# After a shortening with no answer yet, the size counts as zero, because the usage before it is out of date.
+CTX=$(tail -c 2000000 "$TP" 2>/dev/null | grep -e '"usage"' -e '"compact_boundary"' | jq -nrR '
+  last(inputs | fromjson? | select((.type == "assistant" and .message.usage) or .subtype == "compact_boundary")) |
+  .message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' 2>/dev/null) || exit 0
 case "$CTX" in ''|*[!0-9]*) exit 0 ;; esac
 
+if [ "$MESSAGE" = true ]; then
+  # The input for a message has no window size, so the first reminder leaves its limit here.
+  read -r FIRST 2>/dev/null < "$DIR/$SID.limit" || exit 0
+  case "$FIRST" in ''|*[!0-9]*) exit 0 ;; esac
+  [ "$CTX" -ge "$FIRST" ] || exit 0
+  HIT=message
+fi
+
 # A new thread can already be over the limit. Wait for it to grow before handing off again.
-if [ "$CTX" -ge "$FIRST" ]; then
+if [ "$MESSAGE" = false ] && [ "$CTX" -ge "$FIRST" ]; then
   BASE=$(context_size "$TP") || exit 0
   case "$BASE" in ''|*[!0-9]*) exit 0 ;; esac
   (( FIRST < BASE + 50000 )) && FIRST=$((BASE + 50000))
   (( SECOND < BASE + 75000 )) && SECOND=$((BASE + 75000))
 fi
 
-if [ "$CTX" -ge "$SECOND" ]; then HIT=second
-elif [ "$CTX" -ge "$FIRST" ]; then HIT=first
-else
-  # Claude Code can shorten a conversation, and the thread may then grow long a second time.
-  rmdir "$DIR/$SID.first" "$DIR/$SID.second" 2>/dev/null
-  exit 0
-fi
+if [ "$MESSAGE" = false ]; then
+  if [ "$CTX" -ge "$SECOND" ]; then HIT=second$(((CTX - SECOND) / 100000))
+  elif [ "$CTX" -ge "$FIRST" ]; then HIT=first
+  else
+    # Claude Code can shorten a conversation, and the thread may then grow long a second time.
+    rmdir "$DIR/$SID.first" "$DIR/$SID".second* 2>/dev/null
+    rm -f "$DIR/$SID.limit" 2>/dev/null
+    exit 0
+  fi
 
-# mkdir is atomic, so parallel tool calls show one reminder between them.
-mkdir -p "$DIR" 2>/dev/null || exit 0
-mkdir "$DIR/$SID.$HIT" 2>/dev/null || exit 0
-[ "$HIT" = second ] && mkdir "$DIR/$SID.first" 2>/dev/null
+  # mkdir is atomic, so parallel tool calls show one reminder between them.
+  mkdir -p "$DIR" 2>/dev/null || exit 0
+  mkdir "$DIR/$SID.$HIT" 2>/dev/null || exit 0
+  [ "$HIT" = first ] || mkdir "$DIR/$SID.first" 2>/dev/null
+  echo "$FIRST" > "$DIR/$SID.limit"
+fi
 
 N=$(( (CTX + 500) / 1000 ))
 if [ "$start" = auto ]; then
   HOW="use the t3-handoff:handoff skill, which writes the state down and starts the next thread. In the plugin's setup the user chose that a new thread may start by itself, so that is their request for this one. If the user said not to hand off, don't."
 else
-  HOW="ask the user with AskUserQuestion. Say that this thread is at ${N}K tokens and name the work that is left, with the options 'Hand off' (save notes and carry on in a fresh thread) and 'Stay here'. On 'Hand off', use the t3-handoff:handoff skill. On 'Stay here', carry on and don't ask again in this thread. If the user already said not to hand off, don't ask."
+  HOW="ask the user with AskUserQuestion. Say that this thread is at ${N}K tokens and name the work that is left, with the options 'Hand off' (save notes and carry on in a fresh thread) and 'Stay here'. On 'Hand off', use the t3-handoff:handoff skill. On 'Stay here', carry on and don't ask again in this thread. If the user already chose 'Stay here' or said not to hand off, don't ask."
 fi
-if [ "$HIT" = first ]; then
-  MSG="This thread's context is at ${N}K tokens. Finish and check the task you're on. If little or nothing is left after it, finish that here and don't bring this up. If substantial work remains, don't start the next task yet: ${HOW}"
-else
-  MSG="This thread's context is at ${N}K tokens. If substantial work remains, then at the next safe point, such as a passing check or a commit, even partway through a task: ${HOW} A handoff from here has to say exactly what is unfinished."
-fi
-jq -n --arg m "$MSG" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$m}}'
+SIZE="This thread's context is at ${N}K tokens. If it already handed off, start no more work here and don't hand off again by yourself: point the user to the new thread."
+EVENT=PostToolUse
+case "$HIT" in
+  message)
+    EVENT=UserPromptSubmit
+    MSG="${SIZE} If the user's message is a question, or feedback on the current work, handle it here. If it asks for substantial new work, don't start that yet. Finish and check the task in progress, if there is one, with its running subagents, or stop at a safe point if a reminder told you to. Then, with the new request as the next thread's first task: ${HOW}" ;;
+  first)
+    MSG="${SIZE} Finish and check the task you're on. If little or nothing is left after it, finish that here and don't bring this up. If substantial work remains, don't start the next task yet: ${HOW}" ;;
+  *)
+    MSG="${SIZE} If substantial work remains, then at the next safe point, such as a passing check or a commit, even partway through a task: ${HOW} A handoff from here has to say exactly what is unfinished." ;;
+esac
+jq -n --arg e "$EVENT" --arg m "$MSG" '{hookSpecificOutput:{hookEventName:$e,additionalContext:$m}}'
 exit 0

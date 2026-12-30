@@ -126,4 +126,42 @@ out=$(run missing); rc=$?; [ -z "$out" ] && [ $rc = 0 ]; check missing_transcrip
 printf '{"type":"assistant","message":{"usage":{"input_tokens":1,"cac' > "$W/bad.jsonl"
 out=$(run bad); rc=$?; [ -z "$out" ] && [ $rc = 0 ]; check broken_transcript $? "$out"
 
+for c in 551000 640000 874000; do line $c > "$W/once.jsonl"; says "$(run once)" 'next safe point' && printf 1 || printf 0; done > "$W/repeats"
+[ "$(cat "$W/repeats")" = 101 ]; check repeats_every_100K $? "551/640/874 -> $(cat "$W/repeats")"
+
+ask() { run "$1" ",$(jq -nc --arg p "$2" '{hook_event_name:"UserPromptSubmit",prompt:$p}' | sed 's/^{//; s/}$//')"; }
+line 310000 > "$W/msg.jsonl"
+out=$(ask msg 'now fix the login page'); [ -z "$out" ]; check message_waits_for_first_reminder $? "$out"
+run msg >/dev/null; out=$(ask msg 'now fix the login page')
+says "$out" 'at 310K' && says "$out" 'substantial new work' && says "$out" 'Finish and check' && says "$out" 'start by itself'; check message_reminder $? "$out"
+[ "$(echo "$out" | jq -r .hookSpecificOutput.hookEventName)" = UserPromptSubmit ]; check message_event_name $? "$out"
+out=$(ask msg 'and the sidebar'); says "$out" 'at 310K'; check message_every_time $? "$out"
+out=$(START=ask ask msg 'and the sidebar'); says "$out" 'AskUserQuestion' && says "$out" "chose 'Stay here'"; check message_ask_mode $? "$out"
+out=$(START=manual ask msg 'and the sidebar'); [ -z "$out" ]; check message_manual_is_silent $? "$out"
+out=$(ENTRY=cli ask msg 'and the sidebar'); [ -z "$out" ]; check message_silent_outside_t3 $? "$out"
+for p in '/goal polish the site' '/private/tmp/a.csv import this' '<pasted_content id="1">fix</pasted_content id="1">'; do
+  out=$(ask msg "$p"); says "$out" 'at 310K'; check "message_counts_[$p]" $? "$out"
+done
+for p in '/compact' '/t3-handoff:handoff build a/b' '<task-notification> <task-id>b1</task-id>' $'\n <task-notification> x'; do
+  out=$(ask msg "$p"); [ -z "$out" ]; check "message_ignored_[$p]" $? "$out"
+done
+out=$(run msg ',"hook_event_name":"UserPromptSubmit","prompt":"x","agent_id":"a1"'); [ -z "$out" ]; check message_subagent_is_silent $? "$out"
+line 460000 > "$W/msg.jsonl"; out=$(run msg); says "$out" 'next safe point'; check message_keeps_second_reminder $? "$out"
+# Right after Claude Code shortened the thread, the last usage is still the old one.
+echo '{"type":"system","subtype":"compact_boundary"}' >> "$W/msg.jsonl"
+out=$(ask msg 'do it'); [ -z "$out" ]; check message_silent_after_compaction $? "$out"
+usage 60000 >> "$W/msg.jsonl"; out=$(ask msg 'do it'); [ -z "$out" ]; check message_silent_when_short_again $? "$out"
+
+# The hook input for a message has no window size, so the limit has to come from the reminder before it.
+line 125000 > "$W/msgsmall.jsonl"; WINDOW=200000 run msgsmall >/dev/null
+out=$(WINDOW=null ask msgsmall 'do it'); says "$out" 'at 125K'; check message_small_window $? "$out"
+
+n=0; line 310000 > "$W/done1.jsonl"; line 460000 > "$W/done2.jsonl"
+for out in "$(run done1)" "$(ask done1 x)" "$(run done2)"; do says "$out" 'already handed off'; [ $? = 0 ] && n=$((n+1)); done
+[ $n = 3 ]; check never_hands_off_twice $? "$n of 3"
+
+{ line 310000; echo '{"type":"progress","data":{"message":{"type":"assistant","message":{"usage":{"input_tokens":5}}}}}'; } > "$W/progress.jsonl"
+out=$(run progress); says "$out" 'at 310K'; check ignores_nested_answers $? "$out"
+jq -e '.hooks | (.UserPromptSubmit[0].hooks[0].command == .PostToolUse[0].hooks[0].command)' "$(dirname "$HOOK")/hooks.json" >/dev/null; check hook_is_registered $?
+
 exit $((FAILS>0))

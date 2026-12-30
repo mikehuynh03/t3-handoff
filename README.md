@@ -6,7 +6,7 @@ Long threads cost more and get less reliable, because every turn reads everythin
 
 ## What it does
 
-- **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread.
+- **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread. Ask for something new in a long thread and the same happens: the current task is finished first, and your request goes along. Questions and feedback are answered where you are.
 - **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
 - **Starts the next thread.** It opens in the same project or worktree, with a numbered title such as `checkout-3 build`, and reads those notes first. If the current thread has no numbered title, Claude gives it one too.
 - **Keeps track of your threads.** With session tracking on, the new thread settles the old one at the end of its first turn, which takes it off your list. A message brings it back, and `/t3-handoff:threads` finds it again. The old thread stays if you wrote to it after the handoff, or if it's still working, waiting for an answer or running a background task. It also stays if it's pinned, snoozed or watching a pull request, because settling would end that for good. You can turn session tracking off with `/t3-handoff:settings`.
