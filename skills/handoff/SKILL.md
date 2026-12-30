@@ -49,7 +49,7 @@ This thread may have handed off before. If a thread or a notes file with that ti
 
 The number means "comes after". A thread that will work beside this one, not after it, gets its own chain name and starts at 1.
 
-This thread's title, id and link are in `mcp__t3-code__t3_thread_list`, in the entry whose id is `currentThreadId`. If the title has no number, rename this thread to `<chain>-1 <stage>`, named after its own work, with `mcp__t3-code__t3_thread_update`. Read the link after the rename. Step 4 needs it and the id.
+This thread's title, id and link are in `mcp__t3-code__t3_thread_list` with `limit: 100`, in the entry whose id is `currentThreadId`. If the title has no number, rename this thread to `<chain>-1 <stage>`, named after its own work, with `mcp__t3-code__t3_thread_update`. Read the link after the rename. Step 4 needs it and the id.
 
 ## 4. Write the file
 
@@ -102,7 +102,7 @@ For the last section, use this text if step 1 printed `Session tracking: on` and
 ```markdown
 As the last step of your first turn, settle that thread if nobody needs it on the list any more:
 1. Call `mcp__t3-code__t3_thread_list` with `titleContains: "<chain>"` and `limit: 100`. Find it by its id. Your own entry is `currentThreadId`.
-2. Call `mcp__t3-code__t3_thread_read` with its id and `limit: 5`.
+2. Call `mcp__t3-code__t3_thread_read` with its id, `limit: 100` and `maxCharsPerItem: 200`.
 3. Leave it if its `status` isn't `completed`; if it's waiting for an answer, has a background task, is pinned or snoozed, or T3 watches a pull request for it; if a `user_message` in it is newer than your own `createdAt`; or if you can't tell. A field that isn't there means no.
 4. Otherwise call `mcp__t3-code__t3_thread_organize` with its id and `action: "settle"`.
 
@@ -149,10 +149,14 @@ After the launch tool returns, write one last message. It is the only thing the 
 - its model, and why that one
 - the path of the notes
 - if there were open questions, that the next thread asks them. Don't ask them again here
-- only with session tracking on: that this thread settles once the next one is running and a message brings it back, or that it stays on the list if the next one works beside it
+- only with session tracking on: that this thread settles once the next one is running, and a message in this thread brings it back to the list. If the next one works beside it, that it stays on the list
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
 - that `/t3-handoff:settings` changes how this works
 
-Do no more work on the task here. If the user answers an open question here after the handoff, ask them to answer it in the next thread, and give its link. Don't pass the answer on.
+Do no more work here on what you handed over. If the user answers one of its open questions here after the handoff, ask them to answer it in the next thread, and give its link. Don't pass the answer on. If the next thread works beside this one, carry on with this thread's own work.
 
-If the launch tool is missing or keeps failing, say so and look for the title in `mcp__t3-code__t3_thread_list`. The thread may have started even if the reply was lost. Give the user the `message` text to paste into a new thread only if the title isn't there. In that case nothing moved, so ask the open questions here.
+If the launch tool is missing or keeps failing, say so and look for the title in `mcp__t3-code__t3_thread_list`. The thread may have started even if the reply was lost. If the title isn't there, nothing moved:
+
+1. Ask the open questions here. Write the answers into the notes under Decisions and take those questions out of Waiting on the user.
+2. Under Old thread, replace any settle steps with `It stays on the list. Don't settle it.` Don't tell the user that this thread settles.
+3. Give the user the `message` text to paste into a new thread.

@@ -62,7 +62,7 @@ If `show` exits with 4, tell the user "T3 Handoff only works in T3 Code." Then s
 
    If saving is blocked, as it can be in Plan mode, say the choices weren't saved and that `/t3-handoff:settings` works in a thread outside Plan mode.
 
-   If they skip the questions, save `start=manual tracking=on` and tell them "Only when I ask" turns reminders off and session tracking is on. If they stop Claude at the questions, save nothing so the next new thread asks again.
+   If they skip the questions, save `start=manual tracking=on` and tell them "Only when I ask" turns reminders off and session tracking is on. If they skip only the one about tracking, save `tracking=on` with their answers and say so. If they stop Claude at the questions, save nothing so the next new thread asks again.
 
 4. Show what the script printed, and say they can change it any time with `/t3-handoff:settings`.
 5. If they asked for a handoff and skipped the questions, tell them you didn't hand off and stop. Otherwise, do what they asked before setup.
