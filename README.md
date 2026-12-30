@@ -2,11 +2,15 @@
 
 **Automatic handoffs for long Claude threads in [T3 Code](https://t3.codes).** When a thread gets long, this Claude Code plugin writes down where the work stands and carries on in a fresh thread by itself. If you prefer, it asks you first.
 
-![A long thread is written down as notes, and a fresh thread carries on from them.](docs/how-it-works.svg)
+<img src="docs/demo.gif" width="960" alt="A short clip in four steps. The plugin is installed with two commands. A thread in T3 Code grows past 300K tokens while Claude builds a checkout. Claude writes notes by itself, with what is done, a decision and the next step. A fresh thread starts by itself, reads the notes and builds the payment page, and the old thread moves to Settled.">
+
+<sub>This clip is drawn, not recorded, and T3 Code doesn't show the length bar. The handoff is automatic once you've answered <a href="#set-up">four short questions</a>, one time.</sub>
 
 Long threads cost more and get less reliable, because every turn reads everything before it again.
 
 ## What it does
+
+![A long thread is written down as notes, and a fresh thread carries on from them.](docs/how-it-works.svg)
 
 - **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread. Ask for something new in a long thread and the same happens: the current task is finished first, and your request goes along. Questions and feedback are answered where you are.
 - **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
