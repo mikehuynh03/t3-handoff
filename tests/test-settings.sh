@@ -21,7 +21,7 @@ out=$(S show); rc=$?
 out=$(S set length=200000 model=opus)
 [ "$(value length) $(value model)" = "200000 opus" ] && echo "$out" | grep -q '200K tokens (at most 150K' && echo "$out" | grep -q 'opus'; check own_number_and_model $? "$out"
 before=$(cat "$W/new/settings.json")
-for bad in start=never length=soon length=49999 length=0999999 length=10000000 'model=a b' colour=red start old=never old=; do
+for bad in start=never length=soon length=49999 length=0999999 length=10000000 'model=a b' colour=red start tracking=maybe tracking=; do
   out=$(S set "$bad"); rc=$?; [ $rc = 2 ] && [ "$(cat "$W/new/settings.json")" = "$before" ]; check "refuses_[$bad]" $? "$rc $out"
 done
 H=broken; mkdir "$W/broken"; echo '{"start":' > "$W/broken/settings.json"
@@ -47,31 +47,36 @@ for length in 50000 9999999; do
   S set length=$length >/dev/null && S show | grep -q "Long means: $((length / 1000))K"; check "valid_length_[$length]" $?
 done
 
-KEEPS='The old thread: stays on the list until you settle it'
-SETTLES='The old thread: settles once the next one is running'
+OFF='Session tracking: off. Old threads stay on the list until you settle them'
+ON='Session tracking: on. The old thread settles once the next one is running'
 # The line after "Starting a new thread".
 second() { printf '%s\n' "$1" | sed -n 2p; }
 
-H=old; out=$(S set start=auto)
-[ "$(value old)" = keep ] && [ "$(second "$out")" = "$KEEPS" ]; check old_defaults_to_keep $? "$out"
+H=tracked; out=$(S set start=auto)
+[ "$(value tracking)" = off ] && [ "$(second "$out")" = "$OFF" ]; check tracking_defaults_to_off $? "$out"
 S set length=late model=same >/dev/null
-out=$(S set old=settle)
-[ "$(value start) $(value length) $(value model) $(value old)" = "auto late same settle" ]; check set_old_keeps_the_others $? "$out"
-[ "$(second "$out")" = "$SETTLES" ]; check show_old_settle $? "$out"
+out=$(S set tracking=on)
+[ "$(value start) $(value length) $(value model) $(value tracking)" = "auto late same on" ]; check set_tracking_keeps_the_others $? "$out"
+[ "$(second "$out")" = "$ON" ]; check show_tracking_on $? "$out"
 S set length=early >/dev/null
-[ "$(value old)" = settle ]; check set_keeps_old $?
-out=$(S set old=keep)
-[ "$(value old)" = keep ] && [ "$(second "$out")" = "$KEEPS" ]; check show_old_keep $? "$out"
+[ "$(value tracking)" = on ]; check set_keeps_tracking $?
+out=$(S set tracking=off)
+[ "$(value tracking)" = off ] && [ "$(second "$out")" = "$OFF" ]; check show_tracking_off $? "$out"
 # A file saved by 0.2.1.
 echo '{"start":"auto","length":"early","model":"opus"}' > "$W/$H/settings.json"
 cp "$W/$H/settings.json" "$W/0.2.1.json"
 out=$(S show); rc=$?
-[ $rc = 0 ] && [ "$(second "$out")" = "$KEEPS" ] && cmp -s "$W/$H/settings.json" "$W/0.2.1.json"; check show_leaves_an_older_file_alone $? "$rc $out"
-for old in '""' '"never"' null '[]' 1; do
-  echo '{"start":"auto","length":"early","model":"opus","old":'"$old"'}' > "$W/$H/settings.json"
+[ $rc = 0 ] && [ "$(second "$out")" = "$OFF" ] && cmp -s "$W/$H/settings.json" "$W/0.2.1.json"; check show_leaves_an_older_file_alone $? "$rc $out"
+for tracking in '""' '"maybe"' null '[]' 1 true; do
+  echo '{"start":"auto","length":"early","model":"opus","tracking":'"$tracking"'}' > "$W/$H/settings.json"
   out=$(S show); rc=$?
-  [ $rc = 0 ] && [ "$(second "$out")" = "$KEEPS" ] && echo "$out" | grep -q 'by itself' && echo "$out" | grep -q '150K' && echo "$out" | grep -q ': opus$'; check "old_counts_as_keep_[$old]" $? "$rc $out"
+  [ $rc = 0 ] && [ "$(second "$out")" = "$OFF" ] && echo "$out" | grep -q 'by itself' && echo "$out" | grep -q '150K' && echo "$out" | grep -q ': opus$'; check "tracking_counts_as_off_[$tracking]" $? "$rc $out"
 done
+echo '{"start":"auto","length":"early","model":"opus","old":"settle"}' > "$W/$H/settings.json"
+out=$(S show); rc=$?
+[ $rc = 0 ] && [ "$(second "$out")" = "$OFF" ]; check old_field_is_ignored $? "$rc $out"
+H=skipped; out=$(S set start=manual tracking=on); rc=$?
+[ $rc = 0 ] && [ "$(value start) $(value tracking)" = "manual on" ]; check set_manual_with_tracking $? "$rc $out"
 
 H=outside
 out=$(ENTRY=cli S show); rc=$?
