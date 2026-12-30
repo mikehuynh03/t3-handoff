@@ -1,6 +1,6 @@
 # T3 Handoff
 
-A Claude Code plugin for [T3 Code](https://t3.codes). When a Claude thread gets long, it writes down where the work stands and carries on in a fresh thread.
+**Automatic handoffs for long Claude threads in [T3 Code](https://t3.codes).** When a thread gets long, this Claude Code plugin writes down where the work stands and carries on in a fresh thread by itself. If you prefer, it asks you first.
 
 ![A long thread is written down as notes, and a fresh thread carries on from them.](docs/how-it-works.svg)
 
