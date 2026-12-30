@@ -1,7 +1,7 @@
 {
   "name": "t3-handoff",
   "description": "Hands a long Claude thread in T3 Code over to a fresh one, with the state written down first.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Mike Huynh"
   },

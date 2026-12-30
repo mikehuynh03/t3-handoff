@@ -47,7 +47,9 @@ Titles are `<chain>-<n> <stage>`, such as `checkout-3 build`.
 
 This thread may have handed off before. If a thread or a notes file with that title already exists, use the next free number.
 
-This thread's title is in `mcp__t3-code__t3_thread_list`. If it has no number, rename it to `<chain>-1 <stage>` with `mcp__t3-code__t3_thread_update`.
+The number means "comes after". A thread that will work beside this one, not after it, gets its own chain name and starts at 1.
+
+This thread's title, id and link are in `mcp__t3-code__t3_thread_list`, in the entry whose id is `currentThreadId`. If the title has no number, rename this thread to `<chain>-1 <stage>`, named after its own work, with `mcp__t3-code__t3_thread_update`. Read the link after the rename. Step 4 needs it and the id.
 
 ## 4. Write the file
 
@@ -82,14 +84,32 @@ What you believe but haven't run.
 What didn't work and why.
 
 ## Waiting on the user
-Open questions the next thread must not answer itself.
+Ask these in your first reply, before any work that depends on them. Never answer them yourself.
+- Each open question, worded so it makes sense without this conversation.
 
 ## Read first
 Paths the next thread needs before it acts. Check that each one exists.
 
 ## Next step
 The first command or edit.
+
+## Old thread
+This thread's link and id, then one of the two texts below.
 ```
+
+For the last section, use this text if step 1 printed `Session tracking: on` and the next thread comes after this one. Fill in `<chain>`:
+
+```markdown
+As the last step of your first turn, settle that thread if nobody needs it on the list any more:
+1. Call `mcp__t3-code__t3_thread_list` with `titleContains: "<chain>"` and `limit: 100`. Find it by its id. Your own entry is `currentThreadId`.
+2. Call `mcp__t3-code__t3_thread_read` with its id and `limit: 5`.
+3. Leave it if its `status` isn't `completed`; if it's waiting for an answer, has a background task, is pinned or snoozed, or T3 watches a pull request for it; if a `user_message` in it is newer than your own `createdAt`; or if you can't tell. A field that isn't there means no.
+4. Otherwise call `mcp__t3-code__t3_thread_organize` with its id and `action: "settle"`.
+
+Say in one line that you settled it, or why it stays. If it was only still working, try once more at the end of your next turn.
+```
+
+In every other case, use `It stays on the list. Don't settle it.`
 
 The next thread can't see this conversation, and temporary folders may be emptied. Copy any file it needs from there to a folder beside the handoff, and point to the copy.
 
@@ -98,7 +118,7 @@ The next thread can't see this conversation, and temporary folders may be emptie
 Call `mcp__t3-code__t3_thread_launch` with:
 
 - `title`: the title from step 3.
-- `message`: `You are thread <title>. Read <full path of the file> first and follow it. Start your first reply with its first line. Before you edit anything, check that you're on the branch and commit in that line, and stop and ask if you aren't. Don't push, merge or deploy without the user's yes.`
+- `message`: `You are thread <title>. Read <full path of the file> first and follow it. Start your first reply with its first line. Before you edit anything, check that you're on the branch and commit in that line, and stop and ask if you aren't. Ask what is under Waiting on the user in your first reply, before any work that depends on it. As the last step of your first turn, do what the notes say under Old thread. Don't push, merge or deploy without the user's yes.`
 - `clientRequestId`: the title with dashes. After an error, retry with the same one so you don't start two threads.
 - `workspaceStrategy`, from this table:
 
@@ -115,19 +135,24 @@ Call `mcp__t3-code__t3_thread_launch` with:
 | Next task | Model | Effort |
 |---|---|---|
 | A fix or follow-up in a file or two | `sonnet` | `medium` |
-| A build from a written plan | `opus` | `high` |
-| Writing or reviewing a plan, or a change across modules or stored data | `opus` | `xhigh` |
+| A build from a written plan | `opus` | `medium` |
+| Writing or reviewing a plan, or a build across modules or stored data | `opus` | `high` |
+
+Use `opus` with `xhigh` only when `high` already fell short on this work. Between two sizes, take the smaller one.
 
 ## 6. Tell the user, then stop
 
-After the launch tool returns, write one last message. It is the only thing the user sees about this handoff, so it holds all five lines, not a promise of them:
+After the launch tool returns, write one last message. It is the only thing the user sees about this handoff, so it holds every line below, not a promise of them:
 
 - why this handed off, such as "this thread was at 310K tokens with two tasks left" or "you asked for it"
 - the next thread's `link`, exactly as the tool returned it, and what it will do
 - its model, and why that one
 - the path of the notes
+- if there were open questions, that the next thread asks them. Don't ask them again here
+- only with session tracking on: that this thread settles once the next one is running and a message brings it back, or that it stays on the list if the next one works beside it
+- only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
 - that `/t3-handoff:settings` changes how this works
 
-Do no more work on the task here.
+Do no more work on the task here. If the user answers an open question here after the handoff, ask them to answer it in the next thread, and give its link. Don't pass the answer on.
 
-If the launch tool is missing or keeps failing, say so and look for the title in `mcp__t3-code__t3_thread_list`. The thread may have started even if the reply was lost. Give the user the `message` text to paste into a new thread only if the title isn't there.
+If the launch tool is missing or keeps failing, say so and look for the title in `mcp__t3-code__t3_thread_list`. The thread may have started even if the reply was lost. Give the user the `message` text to paste into a new thread only if the title isn't there. In that case nothing moved, so ask the open questions here.

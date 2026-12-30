@@ -9,6 +9,7 @@ Long threads cost more and get less reliable, because every turn reads everythin
 - **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread.
 - **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
 - **Starts the next thread.** It opens in the same project or worktree, with a numbered title such as `checkout-3 build`, and reads those notes first. If the current thread has no numbered title, Claude gives it one too.
+- **Keeps track of your threads.** With session tracking on, the new thread settles the old one at the end of its first turn, which takes it off your list. A message brings it back, and `/t3-handoff:threads` finds it again. The old thread stays if you wrote to it after the handoff, or if it's still working, waiting for an answer or running a background task. It also stays if it's pinned, snoozed or watching a pull request, because settling would end that for good. You can turn session tracking off with `/t3-handoff:settings`.
 - **Says what it did.** Each handoff tells you why it happened, which model the new thread got and where the notes are.
 
 The new thread is told not to push, merge or deploy without your yes. That is an instruction to Claude, not a lock.
@@ -28,25 +29,27 @@ To use it in one project only, run both commands in that project's folder with `
 
 ## Set up
 
-Open a new Claude thread in T3 Code and send any message. Before it starts, Claude asks three questions:
+Open a new Claude thread in T3 Code and send any message. Before it starts, Claude asks four questions:
 
 | Question | Choices |
 |---|---|
 | When a thread gets long, what should happen? | **Start it by itself**, ask me first, or only when I ask |
 | How long is long? | **300K tokens**, 150K or 450K. On a model with a 200K context, 120K, 80K or 150K |
 | Which model should the new thread use? | **Match the task**, or the same as this thread |
+| Keep track of your threads after a handoff? | **On**, or off. When it's off, old threads stay on the list until you settle them |
 
 The bold ones are recommended. You can also type your own number of tokens or a model name. Nothing hands off until you've answered. In Plan mode your answers may not be saved, so use a normal thread for this.
 
 A thread must also have grown by at least 50K tokens since it started before a reminder comes, so new threads don't hand off right away.
 
-If you skip the questions, Claude saves "Only when I ask" and turns reminders off. If you stop Claude at the questions, the next new thread asks again.
+If you skip the questions, Claude saves "Only when I ask", which turns reminders off, and leaves session tracking on. If you stop Claude at the questions, the next new thread asks again.
 
 ## Use
 
 | Command | What it does |
 |---|---|
 | `/t3-handoff:handoff` | Hands off now. You can add what the next thread should do, such as `/t3-handoff:handoff review the checkout changes` |
+| `/t3-handoff:threads` | Lists each piece of work with its threads in order, what each one did and a link that opens it. Settled threads are listed too. Add a name to see only that work, such as `/t3-handoff:threads checkout` |
 | `/t3-handoff:settings` | Shows your choices and changes them |
 
 To keep one thread going, tell Claude not to hand off.
@@ -59,6 +62,8 @@ Your choices are in `~/.t3-handoffs/settings.json` and apply to every project.
 claude plugin marketplace update t3-handoff
 claude plugin update t3-handoff@t3-handoff
 ```
+
+If you're coming from 0.2, session tracking is off, so your old threads stay on the list. You can turn it on, and off again, with `/t3-handoff:settings`.
 
 ## Remove
 
