@@ -1,0 +1,12 @@
+{
+  "name": "t3-handoff",
+  "description": "Handoffs between Claude threads in T3 Code",
+  "owner": { "name": "Mike Huynh" },
+  "plugins": [
+    {
+      "name": "t3-handoff",
+      "description": "Hands a long Claude thread in T3 Code over to a fresh one, with the state written down first.",
+      "source": "./"
+    }
+  ]
+}

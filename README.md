@@ -1,0 +1,79 @@
+# T3 Handoff
+
+A Claude Code plugin for [T3 Code](https://t3.codes). When a Claude thread gets long, it writes down where the work stands and carries on in a fresh thread.
+
+Long threads cost more and get less reliable, because every turn reads everything before it again.
+
+## What it does
+
+- **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then asks whether to carry on in a fresh thread. If little work is left, it finishes in the same thread.
+- **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
+- **Starts the next thread.** It opens in the same project or worktree, with a numbered title such as `checkout-3 build`, and reads those notes first. If the current thread has no numbered title, Claude gives it one too.
+- **Says what it did.** Each handoff tells you why it happened, which model the new thread got and where the notes are.
+
+The new thread is told not to push, merge or deploy without your yes. That is an instruction to Claude, not a lock.
+
+It only works in Claude threads, not Codex or other agents. In a terminal or another app, reminders stay off.
+
+## Install
+
+You need T3 Code, Claude Code and `jq`, which macOS 15 and later already has. Run this in a terminal:
+
+```sh
+claude plugin marketplace add mikehuynh03/t3-handoff
+claude plugin install t3-handoff@t3-handoff
+```
+
+To use it in one project only, run both commands in that project's folder with `--scope local`.
+
+## Set up
+
+Open a new Claude thread in T3 Code and send any message. Before it starts, Claude asks three questions:
+
+| Question | Choices |
+|---|---|
+| When a thread gets long, what should happen? | **Ask me first**, start it by itself, or only when I ask |
+| How long is long? | **300K tokens**, 150K or 450K. On a model with a 200K context, 120K, 80K or 150K |
+| Which model should the new thread use? | **Match the task**, or the same as this thread |
+
+The bold ones are recommended. You can also type your own number of tokens or a model name. Nothing hands off until you've answered. In Plan mode your answers may not be saved, so use a normal thread for this.
+
+A thread must also have grown by at least 50K tokens since it started before a reminder comes, so new threads don't hand off right away.
+
+If you skip the questions, Claude saves "Only when I ask" and turns reminders off. If you stop Claude at the questions, the next new thread asks again.
+
+## Use
+
+| Command | What it does |
+|---|---|
+| `/t3-handoff:handoff` | Hands off now. You can add what the next thread should do, such as `/t3-handoff:handoff review the checkout changes` |
+| `/t3-handoff:settings` | Shows your choices and changes them |
+
+To keep one thread going, tell Claude not to hand off.
+
+Your choices are in `~/.t3-handoffs/settings.json` and apply to every project.
+
+## Update
+
+```sh
+claude plugin marketplace update t3-handoff
+claude plugin update t3-handoff@t3-handoff
+```
+
+## Remove
+
+```sh
+claude plugin uninstall t3-handoff@t3-handoff
+claude plugin marketplace remove t3-handoff
+```
+
+If you installed with `--scope local`, add that to the first command and run it in the same folder.
+
+Your notes and choices stay in `~/.t3-handoffs`. Delete that folder to remove them too.
+
+## Test
+
+```sh
+bash tests/test-context-reminder.sh
+bash tests/test-settings.sh
+```
