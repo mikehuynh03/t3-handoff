@@ -167,7 +167,7 @@ jq -e '.hooks | (.UserPromptSubmit[0].hooks[0].command == .PostToolUse[0].hooks[
 n=$(for f in done1 done2; do rm -rf "$W/state"; run $f; ask $f x; done | jq -r .hookSpecificOutput.additionalContext | grep -c 'already moved to a new thread.*started for work beside it')
 [ "$n" = 4 ]; check parallel_thread_does_not_stop_this_one $? "$n of 4"
 
-# Before 0.3.0 the first reminder left only its marker.
+# Before 0.2.2 the first reminder left only its marker.
 mkdir -p "$W/state/older.first"; line 320000 > "$W/older.jsonl"
 out=$(run older); [ -z "$out" ]; check older_marker_still_counts $? "$out"
 out=$(ask older 'do it'); says "$out" 'at 320K'; check message_after_an_update $? "$out"

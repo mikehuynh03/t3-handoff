@@ -73,7 +73,7 @@ If they said what to change, save just that with `set` and show the result.
 
 Otherwise show the choices, then ask what to change with AskUserQuestion, using the options from the tables above with the current one marked `(now)` in place of `(Recommended)`. Save only what changed.
 
-Someone who set this up before 0.3.0 has session tracking off until they turn it on.
+Someone who set this up before 0.2.2 has session tracking off until they turn it on.
 
 A thread must also have grown by at least 50K tokens since it started before a reminder comes. Say so if they pick a low number.
 

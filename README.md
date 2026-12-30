@@ -63,7 +63,7 @@ claude plugin marketplace update t3-handoff
 claude plugin update t3-handoff@t3-handoff
 ```
 
-If you're coming from 0.2, session tracking is off, so your old threads stay on the list. You can turn it on, and off again, with `/t3-handoff:settings`.
+If you're coming from 0.2.1 or earlier, session tracking is off, so your old threads stay on the list. You can turn it on, and off again, with `/t3-handoff:settings`.
 
 ## Remove
 
