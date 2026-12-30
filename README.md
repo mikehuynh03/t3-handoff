@@ -6,7 +6,7 @@ Long threads cost more and get less reliable, because every turn reads everythin
 
 ## What it does
 
-- **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then asks whether to carry on in a fresh thread. If little work is left, it finishes in the same thread.
+- **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread.
 - **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
 - **Starts the next thread.** It opens in the same project or worktree, with a numbered title such as `checkout-3 build`, and reads those notes first. If the current thread has no numbered title, Claude gives it one too.
 - **Says what it did.** Each handoff tells you why it happened, which model the new thread got and where the notes are.
@@ -32,7 +32,7 @@ Open a new Claude thread in T3 Code and send any message. Before it starts, Clau
 
 | Question | Choices |
 |---|---|
-| When a thread gets long, what should happen? | **Ask me first**, start it by itself, or only when I ask |
+| When a thread gets long, what should happen? | **Start it by itself**, ask me first, or only when I ask |
 | How long is long? | **300K tokens**, 150K or 450K. On a model with a 200K context, 120K, 80K or 150K |
 | Which model should the new thread use? | **Match the task**, or the same as this thread |
 

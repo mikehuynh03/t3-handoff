@@ -26,8 +26,8 @@ If `show` exits with 4, tell the user "T3 Handoff only works in T3 Code." Then s
 
    | Option | Description | Saves |
    |---|---|---|
-   | Ask me first (Recommended) | Claude says why and waits for your answer | `start=ask` |
-   | Start it by itself | A new thread opens and carries on without asking | `start=auto` |
+   | Start it by itself (Recommended) | A new thread opens and carries on without asking | `start=auto` |
+   | Ask me first | Claude says why and waits for your answer | `start=ask` |
    | Only when I ask | No reminders. You type /t3-handoff:handoff | `start=manual` |
 
    **How long is long?** (header: `Length`)
@@ -50,7 +50,7 @@ If `show` exits with 4, tell the user "T3 Handoff only works in T3 Code." Then s
 3. Save the answers in one call:
 
    ```bash
-   bash "${CLAUDE_PLUGIN_ROOT}/scripts/settings.sh" set start=ask length=normal model=match
+   bash "${CLAUDE_PLUGIN_ROOT}/scripts/settings.sh" set start=auto length=normal model=match
    ```
 
    If saving is blocked, as it can be in Plan mode, say the choices weren't saved and that `/t3-handoff:settings` works in a thread outside Plan mode.
