@@ -27,6 +27,11 @@ FIELDS=$(jq -er '
 [ -n "$SID" ] && [ -r "$TP" ] || exit 0
 case "$SID" in */*|.*) exit 0 ;; esac
 
+BASE=
+if [ "$MESSAGE" = true ]; then
+  # The input for a message has no window size, so the reminder before it leaves that here, with the thread's first size.
+  read -r WINDOW BASE 2>/dev/null < "$DIR/$SID.thread" || exit 0
+fi
 case "$WINDOW" in ''|0|*[!0-9]*) WINDOW=1000000 ;; esac
 limits() { # first, its share of the window in %, second, its share
   FIRST=$((WINDOW * $2 / 100)); [ "$FIRST" -gt "$1" ] && FIRST=$1
@@ -45,43 +50,40 @@ context_size() {
 }
 
 # Only the last 2 MB, and only a line that is itself an answer: subagent results and progress carry usage of their own.
+# A failed request is logged as an answer with no usage, and is skipped.
 # After a shortening with no answer yet, the size counts as zero, because the usage before it is out of date.
 CTX=$(tail -c 2000000 "$TP" 2>/dev/null | grep -e '"usage"' -e '"compact_boundary"' | jq -nrR '
-  last(inputs | fromjson? | select((.type == "assistant" and .message.usage) or .subtype == "compact_boundary")) |
-  .message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)' 2>/dev/null) || exit 0
+  last(inputs | fromjson? | select(.type == "assistant" or .subtype == "compact_boundary") | .subtype as $shortened |
+    .message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) |
+    select(. > 0 or $shortened == "compact_boundary"))' 2>/dev/null) || exit 0
 case "$CTX" in ''|*[!0-9]*) exit 0 ;; esac
 
-if [ "$MESSAGE" = true ]; then
-  # The input for a message has no window size, so the first reminder leaves its limit here.
-  read -r FIRST 2>/dev/null < "$DIR/$SID.limit" || exit 0
-  case "$FIRST" in ''|*[!0-9]*) exit 0 ;; esac
-  [ "$CTX" -ge "$FIRST" ] || exit 0
-  HIT=message
-fi
-
 # A new thread can already be over the limit. Wait for it to grow before handing off again.
-if [ "$MESSAGE" = false ] && [ "$CTX" -ge "$FIRST" ]; then
-  BASE=$(context_size "$TP") || exit 0
+if [ "$CTX" -ge "$FIRST" ]; then
+  [ -n "$BASE" ] || BASE=$(context_size "$TP") || exit 0
   case "$BASE" in ''|*[!0-9]*) exit 0 ;; esac
   (( FIRST < BASE + 50000 )) && FIRST=$((BASE + 50000))
   (( SECOND < BASE + 75000 )) && SECOND=$((BASE + 75000))
 fi
 
-if [ "$MESSAGE" = false ]; then
+if [ "$MESSAGE" = true ]; then
+  [ "$CTX" -ge "$FIRST" ] || exit 0
+  HIT=message
+else
   if [ "$CTX" -ge "$SECOND" ]; then HIT=second$(((CTX - SECOND) / 100000))
   elif [ "$CTX" -ge "$FIRST" ]; then HIT=first
   else
     # Claude Code can shorten a conversation, and the thread may then grow long a second time.
     rmdir "$DIR/$SID.first" "$DIR/$SID".second* 2>/dev/null
-    rm -f "$DIR/$SID.limit" 2>/dev/null
+    rm -f "$DIR/$SID.thread" 2>/dev/null
     exit 0
   fi
 
-  # mkdir is atomic, so parallel tool calls show one reminder between them.
   mkdir -p "$DIR" 2>/dev/null || exit 0
+  [ -e "$DIR/$SID.thread" ] || echo "$WINDOW $BASE" > "$DIR/$SID.thread"
+  # mkdir is atomic, so parallel tool calls show one reminder between them.
   mkdir "$DIR/$SID.$HIT" 2>/dev/null || exit 0
   [ "$HIT" = first ] || mkdir "$DIR/$SID.first" 2>/dev/null
-  echo "$FIRST" > "$DIR/$SID.limit"
 fi
 
 N=$(( (CTX + 500) / 1000 ))
@@ -90,7 +92,7 @@ if [ "$start" = auto ]; then
 else
   HOW="ask the user with AskUserQuestion. Say that this thread is at ${N}K tokens and name the work that is left, with the options 'Hand off' (save notes and carry on in a fresh thread) and 'Stay here'. On 'Hand off', use the t3-handoff:handoff skill. On 'Stay here', carry on and don't ask again in this thread. If the user already chose 'Stay here' or said not to hand off, don't ask."
 fi
-SIZE="This thread's context is at ${N}K tokens. If it already handed off, start no more work here and don't hand off again by yourself: point the user to the new thread."
+SIZE="This thread's context is at ${N}K tokens. If its work has already moved to a new thread, start no more work here and don't hand off again by yourself: point the user to that thread. A thread started for work beside it doesn't count."
 EVENT=PostToolUse
 case "$HIT" in
   message)

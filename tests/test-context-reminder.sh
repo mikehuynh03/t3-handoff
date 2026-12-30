@@ -157,11 +157,30 @@ line 125000 > "$W/msgsmall.jsonl"; WINDOW=200000 run msgsmall >/dev/null
 out=$(WINDOW=null ask msgsmall 'do it'); says "$out" 'at 125K'; check message_small_window $? "$out"
 
 n=0; line 310000 > "$W/done1.jsonl"; line 460000 > "$W/done2.jsonl"
-for out in "$(run done1)" "$(ask done1 x)" "$(run done2)"; do says "$out" 'already handed off'; [ $? = 0 ] && n=$((n+1)); done
+for out in "$(run done1)" "$(ask done1 x)" "$(run done2)"; do says "$out" 'already moved to a new thread'; [ $? = 0 ] && n=$((n+1)); done
 [ $n = 3 ]; check never_hands_off_twice $? "$n of 3"
 
 { line 310000; echo '{"type":"progress","data":{"message":{"type":"assistant","message":{"usage":{"input_tokens":5}}}}}'; } > "$W/progress.jsonl"
 out=$(run progress); says "$out" 'at 310K'; check ignores_nested_answers $? "$out"
 jq -e '.hooks | (.UserPromptSubmit[0].hooks[0].command == .PostToolUse[0].hooks[0].command)' "$(dirname "$HOOK")/hooks.json" >/dev/null; check hook_is_registered $?
+
+n=$(for f in done1 done2; do rm -rf "$W/state"; run $f; ask $f x; done | jq -r .hookSpecificOutput.additionalContext | grep -c 'already moved to a new thread.*started for work beside it')
+[ "$n" = 4 ]; check parallel_thread_does_not_stop_this_one $? "$n of 4"
+
+# Before 0.3.0 the first reminder left only its marker.
+mkdir -p "$W/state/older.first"; line 320000 > "$W/older.jsonl"
+out=$(run older); [ -z "$out" ]; check older_marker_still_counts $? "$out"
+out=$(ask older 'do it'); says "$out" 'at 320K'; check message_after_an_update $? "$out"
+
+line 310000 > "$W/changed.jsonl"; run changed >/dev/null
+out=$(LENGTH=late ask changed 'do it'); [ -z "$out" ]; check message_follows_a_changed_limit $? "$out"
+{ usage 420000; usage 471000; } > "$W/grown.jsonl"; run grown >/dev/null
+out=$(ask grown 'do it'); says "$out" 'at 471K'; check message_keeps_the_growth_rule $? "$out"
+
+# A failed request is logged as an answer with no usage.
+line 310000 > "$W/error.jsonl"; run error >/dev/null
+echo '{"type":"assistant","message":{"model":"<synthetic>","usage":{"input_tokens":0,"output_tokens":0}}}' >> "$W/error.jsonl"
+out=$(ask error 'do it'); says "$out" 'at 310K'; check message_after_a_failed_request $? "$out"
+run error >/dev/null; [ -e "$W/state/error.first" ]; check failed_request_clears_nothing $?
 
 exit $((FAILS>0))
