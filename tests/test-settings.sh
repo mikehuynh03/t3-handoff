@@ -48,7 +48,7 @@ for length in 50000 9999999; do
 done
 
 OFF='Session tracking: off. Old threads stay on the list until you settle them'
-ON='Session tracking: on. The old thread settles once the next one is running'
+ON='Session tracking: on. The old thread settles as soon as the next one has started'
 # The line after "Starting a new thread".
 second() { printf '%s\n' "$1" | sed -n 2p; }
 

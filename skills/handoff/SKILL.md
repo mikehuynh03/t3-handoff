@@ -49,7 +49,7 @@ This thread may have handed off before. If a thread or a notes file of this chai
 
 The number means "comes after". A thread that will work beside this one, not after it, gets its own chain name and starts at 1.
 
-This thread's title, id and link are in `mcp__t3-code__t3_thread_list` with `limit: 100`, in the entry whose id is `currentThreadId`. If the title has no number, rename this thread to `<chain>-1 <stage>`, named after its own work, with `mcp__t3-code__t3_thread_update`. Read the link after the rename. Step 4 needs it and the id.
+This thread's title, id and link are in `mcp__t3-code__t3_thread_list` with `limit: 100`, in the entry whose id is `currentThreadId`. If the title has no number, rename this thread to `<chain>-1 <stage>`, named after its own work, with `mcp__t3-code__t3_thread_update`. Read the link after the rename. Step 4 needs it.
 
 ## 4. Write the file
 
@@ -94,33 +94,19 @@ Paths the next thread needs before it acts. Check that each one exists.
 The first command or edit.
 
 ## Old thread
-This thread's link and id, then one of the two texts below.
+This thread's link, for looking something up. It needs no work from you.
 ```
-
-For the last section, use this text if step 1 printed `Session tracking: on` and the next thread comes after this one. Fill in `<chain>`:
-
-```markdown
-As the last step of your first turn, settle that thread if nobody needs it on the list any more:
-1. Call `mcp__t3-code__t3_thread_list` with `titleContains: "<chain>"` and `limit: 100`. Find it by its id. Your own entry is `currentThreadId`.
-2. Call `mcp__t3-code__t3_thread_read` with its id, `limit: 100` and `maxCharsPerItem: 200`.
-3. Leave it if its `status` isn't `completed`; if it's waiting for an answer, has a background task, is pinned or snoozed, or T3 watches a pull request for it; if a `user_message` in it is newer than your own `createdAt`; if you stopped because the branch or commit is wrong; or if you can't tell. A field that isn't there means no.
-4. Otherwise call `mcp__t3-code__t3_thread_organize` with its id and `action: "settle"`.
-
-Say in one line that you settled it, or why it stays. If it was only still working, or you stopped at the branch check, try once more at the end of your next turn.
-```
-
-In every other case, use `It stays on the list. Don't settle it.`
 
 The next thread can't see this conversation, and temporary folders may be emptied. Copy any file it needs from there to a folder beside the handoff, and point to the copy.
 
 ## 5. Start the next thread
 
-If this thread's own notes still ask you to settle an older thread, do that first.
+If this thread's own notes ask you to settle an older thread, as notes from before 0.2.3 do, do that first.
 
 Call `mcp__t3-code__t3_thread_launch` with:
 
 - `title`: the title from step 3.
-- `message`: `You are thread <title>. Read <full path of the file> first and follow it. Start your first reply with its first line. Before you edit anything, check that you're on the branch and commit in that line, and stop and ask if you aren't. Ask what is under Waiting on the user in your first reply, before any work that depends on it. As the last step of your first turn, do what the notes say under Old thread. Don't push, merge or deploy without the user's yes.`
+- `message`: `You are thread <title>. Read <full path of the file> first and follow it. Start your first reply with its first line. Before you edit anything, check that you're on the branch and commit in that line, and stop and ask if you aren't. Ask what is under Waiting on the user in your first reply, before any work that depends on it. Don't push, merge or deploy without the user's yes.`
 - `clientRequestId`: the title with dashes. After an error, retry with the same one so you don't start two threads.
 - `workspaceStrategy`, from this table:
 
@@ -142,7 +128,18 @@ Call `mcp__t3-code__t3_thread_launch` with:
 
 Use `opus` with `xhigh` only when `high` already fell short on this work. Between two sizes, take the smaller one.
 
-## 6. Tell the user, then stop
+## 6. Settle this thread
+
+The work lives in the next thread now, so this one leaves the user's list. Do this only once you know the next thread exists, because the launch tool returned it or you found it in the list, and only if step 1 printed `Session tracking: on`.
+
+Leave this thread on the list if the next one works beside it, or if this one:
+
+- is pinned or snoozed. Look at its entry in `mcp__t3-code__t3_thread_list`. A field that isn't there means no.
+- watches a pull request, or has a subagent, command or other background task still running
+
+Otherwise call `mcp__t3-code__t3_thread_organize` with `action: "settle"` and no `threadId`. It takes effect when this turn ends, so the last message below still reaches the user. If the call fails, say that this thread stays on the list.
+
+## 7. Tell the user, then stop
 
 After the launch tool returns, write one last message. It is the only thing the user sees about this handoff, so it holds every line below, not a promise of them:
 
@@ -151,7 +148,7 @@ After the launch tool returns, write one last message. It is the only thing the 
 - its model, and why that one
 - the path of the notes
 - if there were open questions, that the next thread asks them. Don't ask them again here
-- only with session tracking on: that this thread settles once the next one is running, and a message in this thread brings it back to the list. If the next one works beside it, or this thread is pinned, snoozed or watching a pull request, that it stays on the list
+- only with session tracking on: that this thread leaves the list now and a message in it brings it back, or that it stays, and why
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
 - that `/t3-handoff:settings` changes how this works
 
@@ -160,5 +157,5 @@ Do no more work here on what you handed over. If the user answers one of its ope
 If the launch tool is missing or keeps failing, say so and look for the title in `mcp__t3-code__t3_thread_list`. The thread may have started even if the reply was lost. If the title isn't there, nothing moved:
 
 1. Ask the open questions here. Write the answers into the notes under Decisions and take those questions out of Waiting on the user.
-2. Under Old thread, replace any settle steps with `It stays on the list. Don't settle it.` Don't tell the user that this thread settles.
+2. Leave this thread on the list, and don't tell the user that it settles.
 3. Give the user the `message` text to paste into a new thread.

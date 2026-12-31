@@ -49,7 +49,7 @@ show() {
     *) echo "Starting a new thread: asks you first, when a thread gets long" ;;
   esac
   case "$tracking" in
-    on) echo "Session tracking: on. The old thread settles once the next one is running" ;;
+    on) echo "Session tracking: on. The old thread settles as soon as the next one has started" ;;
     *) echo "Session tracking: off. Old threads stay on the list until you settle them" ;;
   esac
   case "$length" in
