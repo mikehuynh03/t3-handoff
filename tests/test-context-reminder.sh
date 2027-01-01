@@ -167,6 +167,12 @@ jq -e '.hooks | (.UserPromptSubmit[0].hooks[0].command == .PostToolUse[0].hooks[
 n=$(for f in done1 done2; do rm -rf "$W/state"; run $f; ask $f x; done | jq -r .hookSpecificOutput.additionalContext | grep -c 'already moved to a new thread.*started for work beside it')
 [ "$n" = 4 ]; check parallel_thread_does_not_stop_this_one $? "$n of 4"
 
+# A message or a background report brings a thread that handed off back to the list.
+rm -rf "$W/state"; on='{"start":"auto","tracking":"on"}'
+n=0; for out in "$(JSON=$on run done1)" "$(JSON=$on ask done1 x)" "$(JSON=$on run done2)"; do says "$out" 'moved to a new thread.*settle this thread again'; [ $? = 0 ] && n=$((n+1)); done
+[ $n = 3 ]; check moved_thread_settles_again $? "$n of 3"
+rm -rf "$W/state"; out=$(run done1); says "$out" 'moved to a new thread' && ! says "$out" 'settle'; check no_settling_without_tracking $? "$out"
+
 # Before 0.2.2 the first reminder left only its marker.
 mkdir -p "$W/state/older.first"; line 320000 > "$W/older.jsonl"
 out=$(run older); [ -z "$out" ]; check older_marker_still_counts $? "$out"

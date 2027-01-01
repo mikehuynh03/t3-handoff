@@ -142,6 +142,8 @@ Leave this thread on the list if the next one works beside it, or if this one:
 
 Otherwise call `mcp__t3-code__t3_thread_organize` with `action: "settle"` and no `threadId`. It takes effect when this turn ends, so the last message below still reaches the user. If the call fails, say that this thread stays on the list.
 
+Settling doesn't last: a message or a report from a background task brings this thread back, and a thread that stayed because something was running never leaves by itself. So at the end of every later turn here, go through the list above again and settle if nothing on it applies. Don't settle while you wait for the user's answer to something you asked here, or if they said to keep this thread on the list.
+
 ## 7. Tell the user, then stop
 
 After the launch tool returns, write one last message. It is the only thing the user sees about this handoff, so it holds every line below, not a promise of them:
@@ -151,7 +153,7 @@ After the launch tool returns, write one last message. It is the only thing the 
 - its model, and why that one
 - the path of the notes
 - if there were open questions, that the next thread asks them. Don't ask them again here
-- only with session tracking on: that this thread leaves the list now and a message in it brings it back, or that it stays, and why
+- only with session tracking on: that this thread leaves the list now and a message in it brings it back, or that it stays, why, and that it leaves once that is over
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
 - that `/t3-handoff:settings` changes how this works
 
