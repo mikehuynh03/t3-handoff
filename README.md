@@ -15,12 +15,25 @@ Long threads cost more and get less reliable, because every turn reads everythin
 - **Notices a long thread.** At 300K tokens of context, Claude finishes its current task and then carries on in a fresh thread, or asks you first if you prefer that. If little work is left, it finishes in the same thread. Ask for something new in a long thread and the same happens: the current task is finished first, and your request goes along. Questions and feedback are answered where you are.
 - **Writes the state down.** Uncommitted files, decisions, what was checked, what failed and the next step go into `~/.t3-handoffs/<project>/`. Claude also copies any files the next thread needs from temporary folders into `~/.t3-handoffs`.
 - **Starts the next thread.** It opens in the same project or worktree, with a numbered title such as `checkout-3 build`, and reads those notes first. If the current thread has no numbered title, Claude gives it one too.
-- **Keeps track of your threads.** With session tracking on, the old thread settles as soon as the next one has started, which takes it off your list. A message brings it back until Claude has answered, and `/t3-handoff:threads` finds it again. It stays if the next thread didn't start or works beside it, if it still has a background task running, or if it's pinned, snoozed or watching a pull request, because settling would end that for good. Once its background tasks are done, it settles too. You can turn session tracking off with `/t3-handoff:settings`.
+- **Keeps track of your threads.** The old thread leaves your list once its work has moved, and `/t3-handoff:threads` finds it again. See [When the old thread settles](#when-the-old-thread-settles).
 - **Says what it did.** Each handoff tells you why it happened, which model the new thread got and where the notes are.
 
 The new thread is told not to push, merge or deploy without your yes. That is an instruction to Claude, not a lock.
 
 It only works in Claude threads, not Codex or other agents. In a terminal or another app, reminders stay off.
+
+## When the old thread settles
+
+Settling takes a thread off your list. Nothing is deleted. With session tracking on, the old thread settles when all of these are true:
+
+- **The handoff worked.** The notes are written and the next thread has started.
+- **Nothing is still running in it**, such as a subagent or a background command.
+- **It isn't waiting on you** to answer something it asked after the handoff.
+- **You aren't keeping it.** It stays if it's pinned, snoozed or watching a pull request, or if you ask Claude to keep it.
+
+Usually that is right after the handoff. If something is still running, the old thread stays and checks again each time it finishes a turn. A message from you brings it back, and it settles again after Claude answers.
+
+It also stays if the next thread works beside it instead of taking over. Claude does these checks by following instructions, so if a thread is ever left behind, you can settle it yourself. To turn session tracking off, use `/t3-handoff:settings`.
 
 ## Install
 
