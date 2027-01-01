@@ -90,6 +90,9 @@ Ask these in your first reply, before any work that depends on them. Never answe
 ## Read first
 Paths the next thread needs before it acts. Check that each one exists.
 
+## Suggested skills
+Skills for that one task, in the order to load them, each with when to use it. Use the exact names from your own skill list, such as `superpowers:writing-plans`.
+
 ## Next step
 The first command or edit.
 
