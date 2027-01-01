@@ -8,12 +8,12 @@ check() { if [ "$2" = 0 ]; then echo "PASS $1"; else echo "FAIL $1: ${3:-}"; FAI
 
 usage() { printf '{"type":"assistant","message":{"usage":{"input_tokens":1,"cache_creation_input_tokens":9999,"cache_read_input_tokens":%d,"output_tokens":5}}}\n' "$(($1-10000))"; }
 line() { usage 20000; usage "$1"; }
-run() { # name [extra json]; reads $W/name.jsonl; START, LENGTH, ENTRY and WINDOW override the defaults
+run() { # name [extra json]; reads $W/name.jsonl; START, LENGTH, ENTRY, THREAD and WINDOW override the defaults
   mkdir -p "$W/home"; printf '{"start":"%s","length":"%s","model":"match"}' "${START-auto}" "${LENGTH-normal}" > "$W/home/settings.json"
   [ -z "${JSON-}" ] || printf '%s' "$JSON" > "$W/home/settings.json"
   [ -z "${NOSETUP-}" ] || rm "$W/home/settings.json"
   printf '{"session_id":"%s","transcript_path":"%s","context_window":{"context_window_size":%s}%s}' "$1" "$W/$1.jsonl" "${WINDOW-1000000}" "${2:-}" |
-    CLAUDE_CODE_ENTRYPOINT="${ENTRY-t3-code}" T3_HANDOFF_HOME="$W/home" T3_HANDOFF_STATE_DIR="${STATE-$W/state}" bash "$HOOK"
+    CLAUDE_CODE_ENTRYPOINT="${ENTRY-t3-code}" T3CODE_THREAD_ID="${THREAD-3f48da29-70d2-4474-9253-5e063d58e8bf}" T3_HANDOFF_HOME="$W/home" T3_HANDOFF_STATE_DIR="${STATE-$W/state}" bash "$HOOK"
 }
 says() { echo "$1" | jq -er .hookSpecificOutput.additionalContext 2>/dev/null | grep -q "$2"; }
 
@@ -119,6 +119,9 @@ says "$out" 'Finish and check'; check missing_length_uses_normal $? "$out"
 line 350000 > "$W/sub.jsonl"; out=$(run sub ',"agent_id":"a1"'); [ -z "$out" ]; check subagent_is_silent $? "$out"
 line 350000 > "$W/nested.jsonl"; out=$(run nested ',"tool_response":{"agent_id":"a1"}')
 says "$out" 'at 350K'; check nested_agent_id_allows_reminder $? "$out"
+line 460000 > "$W/helper.jsonl"; out=$(THREAD='thread:delegated-task:command%3Amcp%3Aa1' run helper)
+[ -z "$out" ] && [ ! -e "$W/state/helper.first" ]; check helper_thread_is_silent $? "$out"
+out=$(THREAD='mcp:launch:a1' run helper); says "$out" 'at 460K'; check handed_off_thread_is_reminded $? "$out"
 { line 250000; echo '{"type":"user","message":{"content":[{"type":"tool_result","usage":{"input_tokens":900000}}]}}'; } > "$W/task.jsonl"
 out=$(run task); [ -z "$out" ]; check ignores_subagent_usage $? "$out"
 

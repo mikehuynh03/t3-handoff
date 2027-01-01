@@ -4,8 +4,10 @@
 # window, so they come before Claude Code shortens the conversation by itself.
 # UserPromptSubmit: on every message after the first reminder. That one lands in the middle of a task, and without this
 # nothing brings the handoff up again when the user asks for something new.
-# Fails open: outside T3 Code, before the setup, in a subagent, or on input it can't read, it prints nothing and exits 0.
+# Fails open: outside T3 Code, before the setup, in a subagent or helper thread, or on input it can't read, it prints nothing and exits 0.
 [ "${CLAUDE_CODE_ENTRYPOINT-}" = "t3-code" ] || exit 0
+# A helper owes its report to the thread that started it, so it must not move its work to a new one.
+case "${T3CODE_THREAD_ID-}" in thread:delegated-task:*) exit 0 ;; esac
 # Large tool results parse several times faster as plain bytes.
 export LC_ALL=C
 SETTINGS=${T3_HANDOFF_HOME:-$HOME/.t3-handoffs}/settings.json

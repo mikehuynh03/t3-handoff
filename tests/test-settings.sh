@@ -89,6 +89,7 @@ P() { T3_HANDOFF_HOME="$W/$H" CLAUDE_CODE_ENTRYPOINT="${ENTRY-t3-code}" T3CODE_T
 H=fresh; out=$(P); echo "$out" | grep -q 't3-handoff:settings'; check prompt_when_not_set_up $? "$out"
 out=$(ENTRY=cli P); [ -z "$out" ]; check no_prompt_outside_t3 $? "$out"
 out=$(THREAD=mcp:launch:4d56 P); [ -z "$out" ]; check no_prompt_in_agent_threads $? "$out"
+out=$(THREAD=thread:delegated-task:4d56 P); [ -z "$out" ]; check no_prompt_in_helper_threads $? "$out"
 mkdir "$W/$H"; echo '{}' > "$W/$H/settings.json"
 out=$(P); echo "$out" | grep -q 't3-handoff:settings'; check prompt_without_start $? "$out"
 S set start=manual >/dev/null; out=$(P); [ -z "$out" ]; check no_prompt_after_setup $? "$out"

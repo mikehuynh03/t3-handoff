@@ -20,7 +20,7 @@ Long threads cost more and get less reliable, because every turn reads everythin
 
 The new thread is told not to push, merge or deploy without your yes. That is an instruction to Claude, not a lock.
 
-It only works in Claude threads, not Codex or other agents. In a terminal or another app, reminders stay off.
+It only works in Claude threads, not Codex or other agents. A helper that another thread started gets no reminder, because it has to report back to that thread. In a terminal or another app, reminders stay off.
 
 ## When the old thread settles
 
