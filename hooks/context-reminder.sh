@@ -94,7 +94,7 @@ if [ "$start" = auto ]; then
 else
   HOW="ask the user with AskUserQuestion. Say that this thread is at ${N}K tokens and name the work that is left, with the options 'Hand off' (save notes and carry on in a fresh thread) and 'Stay here'. On 'Hand off', use the t3-handoff:handoff skill. On 'Stay here', carry on and don't ask again in this thread. If the user already chose 'Stay here' or said not to hand off, don't ask."
 fi
-SIZE="This thread's context is at ${N}K tokens. If its work has already moved to a new thread, start no more work here and don't hand off again by yourself: point the user to that thread. A thread started for work beside it doesn't count."
+SIZE="This thread's context is at ${N}K tokens. If its work has already moved to a new thread, and the user hasn't set a new \`/goal\` here since, start no more work here and don't hand off again by yourself: point the user to that thread. A thread started for work beside it doesn't count."
 [ "$tracking" = on ] && SIZE="${SIZE} If it has moved, also settle this thread again at the end of this turn, as 'Settle this thread' in the t3-handoff:handoff skill says."
 EVENT=PostToolUse
 case "$HIT" in

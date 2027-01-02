@@ -137,7 +137,7 @@ Once you know the next thread exists, and if it takes this work over instead of 
 D="${T3_HANDOFF_HOME:-$HOME/.t3-handoffs}/moved"; mkdir -p -m 700 "$D" && touch "$D/${CLAUDE_CODE_SESSION_ID:?}"
 ```
 
-It pauses a `/goal` set in this thread, which would otherwise keep starting new turns here. If the command fails, tell the user in the last message that `/goal clear` stops the goal here.
+It pauses a `/goal` set in this thread, which would otherwise keep starting new turns here.
 
 ## 6. Settle this thread
 
@@ -160,7 +160,7 @@ After the launch tool returns, write one last message. It is the only thing the 
 - the next thread's `link`, exactly as the tool returned it, and what it will do
 - its model, and why that one
 - the path of the notes
-- if the next thread takes this work over and this thread has an active `/goal`, that it is paused here and doesn't run in the next thread, which only has it in its notes, and the `/goal` line to type there if they want it to
+- if the next thread takes this work over and this thread has an active `/goal`, that it is paused here, or if the command in step 5 failed, that `/goal clear` stops it here. Also that it doesn't run in the next thread, which only has it in its notes, and the `/goal` line to type there if they want it to
 - if there were open questions, that the next thread asks them. Don't ask them again here
 - only with session tracking on: that this thread leaves the list now and a message in it brings it back, or that it stays, why, and that it leaves once that is over
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work

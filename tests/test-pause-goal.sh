@@ -34,6 +34,8 @@ echo '{"type":"progress","data":{"message":{"type":"attachment","attachment":{"t
 out=$(stop); [ -z "$out" ]; check nested_goal_is_not_a_goal $? "$out"
 printf '{"type":"attachment","attachment":{"type":"goal_status","met":false' >> "$T"
 out=$(stop); [ -z "$out" ]; check cut_off_line_is_not_a_goal $? "$out"
+: > "$T"; goal '"false"'
+out=$(stop); [ -z "$out" ]; check only_a_real_false_pauses $? "$out"
 : > "$T"; goal false
 echo '{"type":"assistant","message":{"content":[{"type":"tool_use","input":{"type":"goal_status","met":true}}]}}' >> "$T"
 out=$(stop); paused "$out"; check nested_goal_ends_no_goal $? "$out"

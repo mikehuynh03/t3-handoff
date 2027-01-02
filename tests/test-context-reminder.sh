@@ -170,6 +170,10 @@ jq -e '.hooks | (.UserPromptSubmit[0].hooks[0].command == .PostToolUse[0].hooks[
 n=$(for f in done1 done2; do rm -rf "$W/state"; run $f; ask $f x; done | jq -r .hookSpecificOutput.additionalContext | grep -c 'already moved to a new thread.*started for work beside it')
 [ "$n" = 4 ]; check parallel_thread_does_not_stop_this_one $? "$n of 4"
 
+# A goal set after the handoff asks for work here, so the rule about a moved thread must not stop it.
+rm -rf "$W/state"; run done1 >/dev/null; out=$(ask done1 '/goal finish the docs')
+says "$out" "already moved to a new thread, and the user hasn't set a new ./goal. here since, start no more work"; check new_goal_in_a_moved_thread $? "$out"
+
 # A message or a background report brings a thread that handed off back to the list.
 rm -rf "$W/state"; on='{"start":"auto","tracking":"on"}'
 n=0; for out in "$(JSON=$on run done1)" "$(JSON=$on ask done1 x)" "$(JSON=$on run done2)"; do says "$out" 'moved to a new thread.*settle this thread again'; [ $? = 0 ] && n=$((n+1)); done
