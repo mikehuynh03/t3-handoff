@@ -131,6 +131,14 @@ Call `mcp__t3-code__t3_thread_launch` with:
 
 Use `opus` with `xhigh` only when `high` already fell short on this work. Between two sizes, take the smaller one.
 
+Once you know the next thread exists, and if it takes this work over instead of running beside it, run this whether or not session tracking is on:
+
+```bash
+mkdir -p -m 700 ~/.t3-handoffs/moved && touch ~/.t3-handoffs/moved/"$CLAUDE_CODE_SESSION_ID"
+```
+
+It pauses a `/goal` set in this thread, which would otherwise keep starting new turns here.
+
 ## 6. Settle this thread
 
 The work lives in the next thread now, so this one leaves the user's list. Do this only once you know the next thread exists, because the launch tool returned it or you found it in the list, and only if step 1 printed `Session tracking: on`.
@@ -152,6 +160,7 @@ After the launch tool returns, write one last message. It is the only thing the 
 - the next thread's `link`, exactly as the tool returned it, and what it will do
 - its model, and why that one
 - the path of the notes
+- if this thread has an active `/goal`, that it is paused here and doesn't run in the next thread, which only has it in its notes, and the `/goal` line to type there if they want it to
 - if there were open questions, that the next thread asks them. Don't ask them again here
 - only with session tracking on: that this thread leaves the list now and a message in it brings it back, or that it stays, why, and that it leaves once that is over
 - only with session tracking on: that `/t3-handoff:threads` lists all threads of this work
