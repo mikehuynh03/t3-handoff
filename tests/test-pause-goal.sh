@@ -30,6 +30,13 @@ goal true
 out=$(stop); [ -z "$out" ]; check silent_when_the_goal_is_over $? "$out"
 echo '{"type":"user","message":{"content":"quoted: {\"type\":\"goal_status\",\"met\":false}"}}' >> "$T"
 out=$(stop); [ -z "$out" ]; check quoted_goal_is_not_a_goal $? "$out"
+echo '{"type":"progress","data":{"message":{"type":"attachment","attachment":{"type":"goal_status","met":false}}}}' >> "$T"
+out=$(stop); [ -z "$out" ]; check nested_goal_is_not_a_goal $? "$out"
+printf '{"type":"attachment","attachment":{"type":"goal_status","met":false' >> "$T"
+out=$(stop); [ -z "$out" ]; check cut_off_line_is_not_a_goal $? "$out"
+: > "$T"; goal false
+echo '{"type":"assistant","message":{"content":[{"type":"tool_use","input":{"type":"goal_status","met":true}}]}}' >> "$T"
+out=$(stop); paused "$out"; check nested_goal_ends_no_goal $? "$out"
 echo '{"type":"user"}' > "$T"
 out=$(stop); rc=$?; [ $rc = 0 ] && [ -z "$out" ]; check silent_without_a_goal $? "$rc $out"
 
@@ -37,7 +44,17 @@ out=$(stop); rc=$?; [ $rc = 0 ] && [ -z "$out" ]; check silent_without_a_goal $?
 out=$(say 'is it done? see /goal'); [ -z "$out" ] && paused "$(stop)"; check a_message_keeps_it_paused $? "$out"
 out=$(say '/goal finish the docs here'); [ -z "$out" ] && [ -z "$(stop)" ]; check a_new_goal_runs_here $? "$out"
 
-moved; rm "$T"
+moved
+for event in SessionStart ''; do
+  out=$(jq -nc --arg e "$event" --arg s "$SID" --arg t "$T" '{hook_event_name:$e,session_id:$s,transcript_path:$t}' | hook); [ -z "$out" ]; check "only_on_stop_[$event]" $? "$out"
+done
+rm "$T"; mkfifo "$T"
+stop > "$W/pipe" & P=$!
+for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 $P 2>/dev/null || break; sleep 0.1; done
+! kill -0 $P 2>/dev/null; rc=$?; check never_waits_on_a_pipe $rc
+[ $rc = 0 ] || : > "$T"
+wait $P
+rm "$T"
 out=$(stop); rc=$?; [ $rc = 0 ] && [ -z "$out" ]; check missing_transcript $? "$rc $out"
 for bad in '' 'not json' '{}' '{"hook_event_name":"Stop","session_id":"../x"}'; do
   out=$(printf '%s' "$bad" | hook); rc=$?; [ $rc = 0 ] && [ -z "$out" ]; check "fails_open_[$bad]" $? "$rc $out"
@@ -45,8 +62,11 @@ done
 
 jq -e '[.hooks.Stop, .hooks.UserPromptSubmit | tostring | contains("pause-goal.sh")] | all' "$ROOT/hooks/hooks.json" >/dev/null; check hook_is_registered $?
 # The skill's own command must leave the mark where the hook looks for it.
-cmd=$(grep -F '.t3-handoffs/moved' "$ROOT/skills/handoff/SKILL.md" | head -1)
+cmd=$(grep -F 'CLAUDE_CODE_SESSION_ID' "$ROOT/skills/handoff/SKILL.md" | head -1)
 rm -rf "$W/home"; mkdir "$W/user"
 [ -n "$cmd" ] && HOME="$W/user" CLAUDE_CODE_SESSION_ID=$SID bash -c "$cmd" && [ -e "$W/user/.t3-handoffs/moved/$SID" ]; check skill_marks_the_thread $? "$cmd"
+
+CLAUDE_CODE_SESSION_ID= HOME="$W/user" bash -c "$cmd" 2>/dev/null; [ $? != 0 ]; check skill_fails_without_a_session $?
+HOME="$W/user" T3_HANDOFF_HOME="$W/home" CLAUDE_CODE_SESSION_ID=$SID bash -c "$cmd" && [ -e "$MARK" ]; check skill_and_hook_use_the_same_folder $?
 
 [ "$FAILS" = 0 ]

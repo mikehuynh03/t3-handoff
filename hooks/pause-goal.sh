@@ -14,6 +14,9 @@ if [ "$EVENT" = UserPromptSubmit ]; then
   [ "$NEW" = true ] && rm -f "$MOVED/$SID"
   exit 0
 fi
+[ "$EVENT" = Stop ] && [ -f "$TP" ] || exit 0
 # The last entry says whether a goal is still active. Without one, other hooks may still keep the turn going.
-LC_ALL=C grep -o '"type":"goal_status","met":[a-z]*' "$TP" 2>/dev/null | tail -1 | grep -q 'false$' || exit 0
+# The transcript also holds quoted and nested copies, so only whole entries of the thread itself count.
+MET=$(LC_ALL=C grep '"goal_status"' "$TP" 2>/dev/null | jq -Rr 'fromjson? | select(.type == "attachment" and .attachment.type == "goal_status" and .isSidechain != true) | .attachment.met' 2>/dev/null | tail -1)
+[ "$MET" = false ] || exit 0
 echo '{"continue":false,"stopReason":"This goal is paused here, because the work moved to a new thread."}'

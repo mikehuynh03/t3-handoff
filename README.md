@@ -33,7 +33,7 @@ Settling takes a thread off your list. Nothing is deleted. With session tracking
 
 Usually that is right after the handoff. If something is still running, the old thread stays and checks again each time it finishes a turn. A message from you brings it back, and it settles again after Claude answers.
 
-If you set a `/goal` in the old thread, the handoff pauses it there, so the old thread doesn't keep going. The goal is written in the notes, but only you can set it: type it again in the new thread if you want it to run there.
+If the new thread takes the work over and you had set a `/goal` in the old one, the handoff pauses it there, so the old thread doesn't keep going. The goal is written in the notes, but only you can set it: type it again in the new thread if you want it to run there.
 
 It also stays if the next thread works beside it instead of taking over. Claude does these checks by following instructions, so if a thread is ever left behind, you can settle it yourself. To turn session tracking off, use `/t3-handoff:settings`.
 
