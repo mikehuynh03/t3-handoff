@@ -101,5 +101,6 @@ Your notes and choices stay in `~/.t3-handoffs`. Delete that folder to remove th
 
 ```sh
 bash tests/test-context-reminder.sh
+bash tests/test-pause-goal.sh
 bash tests/test-settings.sh
 ```
